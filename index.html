@@ -106,15 +106,17 @@
     <p class="eyebrow">Contact</p>
     <h2>Let's build something.</h2>
     <p class="lead">Questions about StudyShield, a cloud or security project, or custom software and AI. Tell us what you need.</p>
-    <form class="cform" action="https://formsubmit.co/CONTACT_EMAIL" method="POST">
-      <input type="hidden" name="_subject" value="New enquiry from aaryonix website">
-      <input type="hidden" name="_captcha" value="false">
-      <input type="text" name="_honey" style="display:none">
-      <div class="row"><input name="name" placeholder="Your name" required><input name="email" type="email" placeholder="Email" required></div>
-      <div class="row"><input name="phone" placeholder="Phone / WhatsApp"><select name="topic"><option>StudyShield</option><option>Cloud &amp; Security</option><option>Software &amp; AI</option><option>Something else</option></select></div>
-      <textarea name="message" rows="4" placeholder="How can we help?" required></textarea>
+    <form class="cform" id="cform" action="https://docs.google.com/forms/d/e/1FAIpQLSeHPR2hWr6B1mESNtFXidA-u1T5UOJFi3rbvsabK-gaOxerKA/formResponse" method="POST">
+      <div class="row"><input name="entry.2143750600" placeholder="Your name" required><input name="entry.1951688097" type="email" placeholder="Email" required></div>
+      <div class="row"><input name="entry.1833710288" placeholder="Phone / WhatsApp"><select name="entry.1742844513"><option>StudyShield</option><option>Cloud &amp; Security</option><option>Software &amp; AI</option><option>Something else</option></select></div>
+      <textarea name="entry.4086595" rows="4" placeholder="How can we help?" required></textarea>
       <button class="btn" type="submit">Send message</button>
+      <p class="fine" id="cdone" hidden>Thanks, we got your message and will get back to you soon.</p>
     </form>
+    <script>
+    document.getElementById('cform').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;b.textContent='Sending...';
+      try{await fetch(f.action,{method:'POST',mode:'no-cors',body:new FormData(f)});f.reset();document.getElementById('cdone').hidden=false;b.textContent='Sent'}catch(_){b.disabled=false;b.textContent='Try again'}});
+    </script>
   </section>
 </main>
 
