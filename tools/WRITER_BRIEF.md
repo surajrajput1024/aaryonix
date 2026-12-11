@@ -43,3 +43,9 @@ Do not edit courses/course.js, courses/index.html, tools/build-courses.js or oth
 
 When done, reply with: modules written, lesson count per module, anything left unfinished.
 - NEVER open or launch any browser. Do not touch the prepverse repo. Write only your assigned module files.
+
+## VISUALS (Suraj 2026-12-12, mandatory for every lesson from now on)
+The course must be best-in-class and visually teach. Every lesson that explains a system, flow, data structure or protocol MUST include at least one diagram, and every HLD/system design lesson several:
+- Use the course diagram blocks provided by course.js (`{type:"diagram", ...}` animated architecture/flow diagrams, `{type:"sequence", ...}` animated sequence diagrams, `{type:"steps", ...}` step-through visualisations) once they exist; until then use clean inline SVG (labelled boxes, arrows, colour-coded components, animated request flow with CSS stroke-dashoffset), never plain ASCII for architecture.
+- HLD designs: animated request path (client -> LB -> services -> cache/DB/queue), with a play/step control, and a "what happens when X fails" variant.
+- Each lesson: hook -> intuition with a picture -> details -> worked example -> common mistakes -> interview questions with model answers. Goal: after finishing, a learner can answer most interview questions on the topic.
