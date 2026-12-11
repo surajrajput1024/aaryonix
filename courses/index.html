@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Courses | Aaryonix</title>
+<meta name="description" content="Free interview-prep courses from Aaryonix: system design, AI engineering, senior software engineering, backend fundamentals and behavioral interviews. Lessons, diagrams, code, interview questions and quizzes.">
+<meta name="theme-color" content="#05060a">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+.cv-root{--bg:#05060a;--bg2:rgba(255,255,255,.035);--bg3:rgba(255,255,255,.07);--line:rgba(255,255,255,.08);--tx:#eef1ff;--tx2:#9aa3c7;--tx3:#6f789c;--hd:#fff;--acc:#38e1ff;--ok:#22c55e;--bad:#ef4444;--code:#0a0c18;--c:#7c5cff}
+.cv-root a{color:var(--acc)}
+.cv-root h2,.cv-root h3{margin-bottom:0;line-height:1.3}
+.cv-root .cv-h1{font-family:'Space Grotesk',Inter,sans-serif;max-width:none}
+.hero h1 span{background:linear-gradient(90deg,var(--a),var(--b),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero{min-height:0;display:block;max-width:1100px;margin:auto;padding:130px 6vw 20px}
+.hero h1{font-size:clamp(2.4rem,6vw,4.4rem);max-width:none}
+.hero p{color:var(--mut);font-size:1.15rem;max-width:640px;margin:16px 0 0}
+.cv-root .btn{margin:0 8px 8px 0;padding:10px 20px}.cv-root .btn:not(.p){background:transparent;color:var(--fg);border:1px solid rgba(255,255,255,.25)}
+#courseview{padding-top:80px}#courseview:has(.hero){padding-top:0}
+.cv-cards a,.cv-ccard{color:var(--tx)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:99;background:var(--bg2);padding:8px 12px}
+/* top bar */
+.track{height:6px;border-radius:9px;background:var(--bg3);margin-top:8px;overflow:hidden}.track.big{height:8px}
+.track i{display:block;height:100%;background:var(--c)}
+
+/* home */
+.home{max-width:1100px;margin:auto;padding:0 4vw}
+.home h2{font-size:22px;color:var(--hd);margin:34px 0 12px;letter-spacing:-.3px}
+.search{position:relative;margin:8px 0 6px}
+.search input{width:100%;padding:14px 16px 14px 44px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--hd);font:inherit;font-size:16px}
+.search::before{content:"⌕";position:absolute;left:16px;top:10px;font-size:22px;color:var(--tx3)}
+.results{display:grid;gap:6px;margin-top:8px}
+.results a{display:block;padding:10px 14px;border-radius:10px;background:var(--bg2);border:1px solid var(--line);text-decoration:none;color:var(--tx)}
+.results a:hover{border-color:var(--acc)}.results small{display:block;color:var(--tx3);font-size:13px}
+.results mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;border-radius:3px}
+.cont{display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);border-left:4px solid var(--c);text-decoration:none;color:var(--tx)}
+.cont b{color:var(--hd);display:block}.cont small{color:var(--tx3)}.cont .go{margin-left:auto;color:var(--acc);font-weight:600;white-space:nowrap}
+
+/* ---- course view ---- */
+#courseview{min-height:70vh}
+.cv-wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:40px;max-width:1240px;margin:auto;padding:28px 4vw 80px}
+.cv-wrap.cv-single{display:block;max-width:960px}
+.cv-side{position:sticky;top:90px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;font-size:14px;padding-right:6px}
+.cv-side details{border-bottom:1px solid var(--line);padding:6px 0}.cv-side summary{cursor:pointer;font-weight:600;color:var(--hd);padding:4px 0}
+.cv-side a{display:block;padding:5px 8px 5px 30px;color:var(--tx2);text-decoration:none;border-radius:8px}.cv-side a:hover{color:var(--hd);background:var(--bg3)}
+.cv-side a.on{color:var(--hd);background:var(--bg3);box-shadow:inset 3px 0 0 var(--c)}.cv-side a.ok::after{content:" ✓";color:var(--ok)}
+.cv-back{padding-left:0!important;margin-bottom:10px;color:var(--c)!important;font-weight:600}
+.cv-num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--bg3);color:var(--c);font-size:12px;margin-right:8px;flex:none}
+.cv-crumbs{font-size:13px;color:var(--tx3);margin-bottom:8px}.cv-crumbs a{color:var(--tx2)}
+.cv-h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:4px 0 8px;letter-spacing:-.6px;color:var(--hd)}
+.cv-lead{color:var(--tx2);font-size:17px;max-width:720px;margin-bottom:18px}.cv-meta,.cv-hint{color:var(--tx3);font-size:13px;margin-bottom:14px}
+.cv-main{max-width:780px;min-width:0}
+.cv-body{font-size:17px;line-height:1.75;color:var(--tx)}
+.cv-body h2{font-size:24px;margin:38px 0 10px;color:var(--hd);letter-spacing:-.3px;border-bottom:1px solid var(--line);padding-bottom:6px}.cv-body h3{font-size:19px;margin:26px 0 8px;color:var(--hd)}
+.cv-body p,.cv-body ul,.cv-body ol{margin:0 0 16px}.cv-body ul,.cv-body ol{padding-left:24px}.cv-body li{margin:5px 0}
+.cv-body code{background:var(--bg3);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:.86em}
+.cv-body pre{position:relative;background:var(--code);border:1px solid var(--line);border-radius:10px;margin:14px 0 20px}.cv-body pre code{display:block;border:0;background:none;padding:16px;font-size:13.5px;line-height:1.55;overflow:auto;color:#e6e8f2}
+.cv-body pre.diagram code{color:#5eead4;white-space:pre}
+.cv-body svg{max-width:100%;height:auto;display:block;margin:14px auto}
+.cv-body img{max-width:100%}
+.cv-copy{position:absolute;top:6px;right:6px;font:12px system-ui;padding:3px 9px;border-radius:6px;border:1px solid #2c3050;background:#161a2a;color:#cfd3ea;cursor:pointer;opacity:.75}.cv-copy:hover{opacity:1}
+.call{margin:18px 0;padding:14px 16px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--acc);background:var(--bg2);font-size:16px}
+.call b:first-child{display:block;font-size:12px;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;color:var(--acc)}
+.call.key{border-left-color:#14b8a6}.call.key b:first-child{color:#14b8a6}
+.call.mis{border-left-color:#f97316}.call.mis b:first-child{color:#f97316}
+.call.tip{border-left-color:#a855f7}.call.tip b:first-child{color:#a855f7}
+.tw{overflow:auto;margin:14px 0 20px}.cv-body table{border-collapse:collapse;width:100%;font-size:15px}
+.cv-body th,.cv-body td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}.cv-body th{background:var(--bg3);color:var(--hd)}
+.cv-iq{background:var(--bg2);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:4px 14px}.cv-iq summary{cursor:pointer;font-weight:600;padding:8px 0;color:var(--hd)}.cv-iq[open] summary{color:var(--c)}
+.cv-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:40px;padding-top:18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.qz{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}.qz i{display:block;margin-top:8px;color:var(--tx2);font-style:normal;font-size:15px}
+.cv-opt{display:block;padding:9px 12px;border:1px solid var(--line);border-radius:8px;margin-top:6px;cursor:pointer;background:var(--bg)}.cv-opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}.cv-opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.cv-stat{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}.cv-stat div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 16px;color:var(--tx2)}.cv-stat b{color:var(--hd);font-size:20px;display:block}
+.cv-mod{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}.cv-mod h3{display:flex;align-items:center;flex-wrap:wrap;color:var(--hd)}.cv-mod h3 small{color:var(--tx3);font-weight:400;font-size:13px;margin-left:8px}.cv-mod p{color:var(--tx2);font-size:14.5px;margin:4px 0 8px}
+.cv-mod ol{padding-left:22px;font-size:15px}.cv-mod li{margin:3px 0}.cv-mod a{color:var(--tx)}.cv-mod li.ok a::after{content:" ✓";color:var(--ok)}.cv-mod small{color:var(--tx3)}
+.cv-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.cv-ccard{display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px;padding:20px;color:var(--tx);text-decoration:none;transition:transform .15s,border-color .15s}
+.cv-ccard:hover{border-color:var(--c);transform:translateY(-2px)}.cv-ccard h3{color:var(--hd);font-size:19px;margin:4px 0}.cv-ccard p{color:var(--tx2);font-size:14.5px;margin:6px 0 12px;flex:1}.cv-ccard small{color:var(--tx3);font-size:13px}
+.tag{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--c);font-weight:700}
+.cv-stack{font-size:22px;margin:32px 0 4px;color:var(--c)}.cv-sstack{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--c);margin:14px 0 2px;font-weight:700}
+.cv-tick{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;margin:6px 0}.cv-tick input{margin-top:6px;accent-color:var(--acc)}
+@media(max-width:860px){.cv-wrap{grid-template-columns:1fr;gap:16px}.cv-side{position:static;max-height:none;border-bottom:1px solid var(--line);padding-bottom:10px}.cv-body{font-size:16.5px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="cv-root">
+<header class="nav">
+  <a class="logo" href="../"><span class="mark"></span>Aaryonix</a>
+  <nav>
+    <a href="../#what">What we do</a><a href="../#products">Products</a><a href="./">Courses</a><a href="../#contact" class="btn small">Contact</a>
+  </nav>
+</header>
+<main id="courseview"></main>
+<footer>
+  <div><span class="logo"><span class="mark"></span>Aaryonix</span><p>Free courses. Progress is stored only in this browser.</p></div>
+  <div class="links"><a href="../privacy.html">Privacy Policy</a><a href="../terms.html">Terms</a><a href="../#contact">Contact</a></div>
+  <p class="copy">© 2026 Aaryonix. Made in India.</p>
+</footer>
+<script>window.PVC_VER=3;</script>
+<script src="course.js?v=3"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+</body>
+</html>
