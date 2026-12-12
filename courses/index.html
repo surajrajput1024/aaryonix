@@ -84,6 +84,25 @@
 .tag{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--c);font-weight:700}
 .cv-stack{font-size:22px;margin:32px 0 4px;color:var(--c)}.cv-sstack{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--c);margin:14px 0 2px;font-weight:700}
 .cv-tick{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;margin:6px 0}.cv-tick input{margin-top:6px;accent-color:var(--acc)}
+.vz{margin:20px 0 24px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}
+.vz-t{font-weight:600;color:var(--hd);font-size:15px;margin-bottom:6px}.vz figcaption{color:var(--tx3);font-size:13px;margin-top:8px}
+.vz svg{margin:4px auto;color:var(--tx2);font:12px Inter,system-ui,sans-serif;max-height:520px}
+.vz-n rect{fill:var(--bg);stroke:var(--k);stroke-width:1.5;transition:fill .3s,stroke-width .3s}.vz-n text{fill:var(--tx);font-size:12.5px;font-weight:500}
+.vz-n.on rect{fill:color-mix(in srgb,var(--k) 22%,var(--bg));stroke-width:3}.vz-n.dead rect{stroke:var(--bad);fill:color-mix(in srgb,var(--bad) 25%,var(--bg));stroke-dasharray:6 3}
+.vz-e line{stroke:currentColor;stroke-width:1.4;opacity:.55}.vz-e text{fill:var(--tx3);font-size:11px;text-anchor:middle}
+.vz-e.on line{stroke:var(--acc);opacity:1;stroke-width:2.4;stroke-dasharray:7 5;animation:vzdash 1s linear infinite}.fail .vz-e.on line{stroke:var(--bad)}
+@keyframes vzdash{to{stroke-dashoffset:-24}}
+.vz-pk{fill:var(--acc);filter:drop-shadow(0 0 6px var(--acc))}.fail .vz-pk{fill:var(--bad);filter:drop-shadow(0 0 6px var(--bad))}
+.vz-a line{stroke:currentColor;stroke-dasharray:4 4;opacity:.5}.vz-a rect{fill:var(--bg);stroke:var(--c);stroke-width:1.5}.vz-a text{fill:var(--hd);text-anchor:middle;font-weight:600}
+.vz-s{opacity:.12;transition:opacity .4s}.vz-s.show{opacity:1}.vz-s line,.vz-s path{stroke:var(--tx2);stroke-width:1.5}.vz-s text{fill:var(--tx);text-anchor:middle;font-size:11.5px}
+.vz-s.cur line,.vz-s.cur path{stroke:var(--acc);stroke-width:2.4}.vz-s.cur text{fill:var(--acc);font-weight:600}.vz-s.bad line,.vz-s.bad path{stroke:var(--bad)}.vz-s.bad text{fill:var(--bad)}
+.vz-bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}.vz-bar .btn{margin:0;padding:6px 12px;font-size:13px}
+.vz-bar select{background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;max-width:100%}
+.vz-cap{margin-top:8px;font-size:14.5px;color:var(--tx);min-height:22px;line-height:1.5}.vz-no{display:inline-block;font-size:11px;font-weight:700;color:var(--c);background:var(--bg3);border-radius:6px;padding:1px 6px;margin-right:4px}
+.vz-fr{min-height:120px;font-size:15.5px}.vz-ft{font-weight:600;color:var(--hd);margin-bottom:8px}.vz-fr pre{margin:8px 0}
+.vz-dots{display:flex;gap:6px;justify-content:center;margin-top:8px}.vz-dots i{width:9px;height:9px;border-radius:50%;background:var(--bg3);cursor:pointer}.vz-dots i.on{background:var(--c)}
+.vz-cells{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.vz-cells span{min-width:34px;padding:6px 8px;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--bg);font:13px ui-monospace,monospace}.vz-cells span.hi{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 20%,var(--bg))}.vz-cells span.ok{border-color:var(--ok)}.vz-cells span.dim{opacity:.4}
+@media(prefers-reduced-motion:reduce){.vz-e.on line{animation:none}}
 @media(max-width:860px){.cv-wrap{grid-template-columns:1fr;gap:16px}.cv-side{position:static;max-height:none;border-bottom:1px solid var(--line);padding-bottom:10px}.cv-body{font-size:16.5px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -101,8 +120,8 @@
   <div class="links"><a href="../privacy.html">Privacy Policy</a><a href="../terms.html">Terms</a><a href="../#contact">Contact</a></div>
   <p class="copy">© 2026 Aaryonix. Made in India.</p>
 </footer>
-<script>window.PVC_VER=3;</script>
-<script src="course.js?v=3"></script>
+<script>window.PVC_VER=4;</script>
+<script src="course.js?v=4"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
 </body>
 </html>

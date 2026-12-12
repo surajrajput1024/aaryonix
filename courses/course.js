@@ -131,7 +131,108 @@ window.PVC_M = window.PVC_M || {}; window.PVC_D = window.PVC_D || {};
       if (pct >= 70) { P[cid + '/' + mid + '/quiz'] = 1; save() }
     };
   }
+  // ---- Visual blocks: <script type="application/json" class="viz">{type:"diagram"|"sequence"|"steps",...}</script> inside lesson html ----
+  const RM = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const KC = { client: '#38bdf8', user: '#38bdf8', lb: '#a78bfa', service: '#7c5cff', db: '#f59e0b', cache: '#ef4444', queue: '#22c55e', cdn: '#06b6d4', storage: '#eab308', external: '#94a3b8' };
+  const NW = 112, NH = 52, GX = 140, GY = 100;
+  const ctr = n => [n.x * GX + 70, n.y * GY + 40];
+  function icon(k, x, y, c) { // 18px glyph at (x,y)
+    const s = `stroke="${c}" fill="none" stroke-width="1.6"`;
+    return ({
+      db: `<ellipse cx="${x + 9}" cy="${y + 4}" rx="8" ry="3" ${s}/><path d="M${x + 1} ${y + 4}v10c0 4 16 4 16 0V${y + 4}" ${s}/>`,
+      storage: `<path d="M${x + 1} ${y + 3}h6l2 2h8v11H${x + 1}z" ${s}/>`,
+      cache: `<path d="M${x + 10} ${y}l-7 10h6l-2 8 8-11h-6z" ${s}/>`,
+      queue: `<rect x="${x}" y="${y + 3}" width="18" height="12" rx="2" ${s}/><path d="M${x + 6} ${y + 3}v12M${x + 12} ${y + 3}v12" ${s}/>`,
+      lb: `<path d="M${x} ${y + 9}h6M${x + 6} ${y + 9}l10-7M${x + 6} ${y + 9}h10M${x + 6} ${y + 9}l10 7" ${s}/>`,
+      cdn: `<circle cx="${x + 9}" cy="${y + 9}" r="8" ${s}/><path d="M${x + 1} ${y + 9}h16M${x + 9} ${y + 1}c-5 5-5 11 0 16c5-5 5-11 0-16" ${s}/>`,
+      user: `<circle cx="${x + 9}" cy="${y + 5}" r="4" ${s}/><path d="M${x + 1} ${y + 18}c0-6 16-6 16 0" ${s}/>`,
+      client: `<rect x="${x}" y="${y + 1}" width="18" height="12" rx="2" ${s}/><path d="M${x + 5} ${y + 17}h8" ${s}/>`,
+      external: `<path d="M${x + 4} ${y + 14}a5 5 0 0 1 1-10a6 6 0 0 1 11 3a4 4 0 0 1-1 7z" ${s}/>`
+    })[k] || `<rect x="${x + 1}" y="${y + 1}" width="16" height="16" rx="3" ${s}/><path d="M${x + 5} ${y + 7}h8M${x + 5} ${y + 11}h8" ${s}/>`;
+  }
+  function clip(a, b) { // point where segment centre(a)->centre(b) leaves box b
+    const [x1, y1] = ctr(a), [x2, y2] = ctr(b), dx = x2 - x1, dy = y2 - y1;
+    const t = Math.min(dx ? (NW / 2 + 4) / Math.abs(dx) : 1e9, dy ? (NH / 2 + 4) / Math.abs(dy) : 1e9);
+    return [x2 - dx * t, y2 - dy * t];
+  }
+  function controls(el, names, cap) {
+    el.insertAdjacentHTML('beforeend', `<div class="vz-bar">${names.length > 1 ? `<select aria-label="Choose flow">${names.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('')}</select>` : ''}<button class="btn p" data-a="play">▶ Play</button><button class="btn" data-a="prev">◀ Back</button><button class="btn" data-a="step">Step ▶</button><button class="btn" data-a="reset">↺ Reset</button></div><div class="vz-cap" aria-live="polite">${cap}</div>`);
+    return { cap: el.querySelector('.vz-cap'), sel: el.querySelector('select') };
+  }
+  // shared player: n steps, show(i) renders state after step i (-1 = start)
+  function player(el, n, show, getN) {
+    let i = -1, timer = 0;
+    const stop = () => { clearTimeout(timer); timer = 0; el.querySelector('[data-a=play]').textContent = '▶ Play' };
+    const go = j => { i = Math.max(-1, Math.min(j, (getN ? getN() : n) - 1)); show(i) };
+    const tick = () => { if (i >= (getN ? getN() : n) - 1) return stop(); go(i + 1); timer = setTimeout(tick, RM() ? 2200 : 1700) };
+    el.querySelector('.vz-bar').onclick = e => { const a = e.target.dataset && e.target.dataset.a; if (!a) return;
+      if (a === 'play') { if (timer) return stop(); if (i >= (getN ? getN() : n) - 1) go(-1); e.target.textContent = '❚❚ Pause'; tick() }
+      else { stop(); go(a === 'step' ? i + 1 : a === 'prev' ? i - 1 : -1) } };
+    return { stop, go, at: () => i };
+  }
+  function vDiagram(el, d) {
+    const N = {}; d.nodes.forEach(n => N[n.id] = n);
+    const W = Math.max(...d.nodes.map(n => n.x)) * GX + 140, H = Math.max(...d.nodes.map(n => n.y)) * GY + 80;
+    const edges = (d.edges || []).map((e, i) => { const a = N[e.from], b = N[e.to]; if (!a || !b) return '';
+      const [x1, y1] = clip(b, a), [x2, y2] = clip(a, b);
+      return `<g class="vz-e" data-k="${esc(e.from + '>' + e.to)}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#vzA)"${e.dashed ? ' stroke-dasharray="5 4"' : ''}/>${e.label ? `<text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 5}">${esc(e.label)}</text>` : ''}</g>` }).join('');
+    const nodes = d.nodes.map(n => { const [cx, cy] = ctr(n), c = KC[n.kind] || KC.service, x = cx - NW / 2, y = cy - NH / 2, lines = String(n.label).split('\n');
+      return `<g class="vz-n" data-id="${esc(n.id)}" style="--k:${c}"><rect x="${x}" y="${y}" width="${NW}" height="${NH}" rx="10"/>${icon(n.kind, x + 8, cy - 9, c)}${lines.map((t, li) => `<text x="${x + 32}" y="${cy + 4 + (li - (lines.length - 1) / 2) * 14}">${esc(t)}</text>`).join('')}</g>` }).join('');
+    const flows = d.flows || [];
+    el.innerHTML = `${d.title ? `<div class="vz-t">${esc(d.title)}</div>` : ''}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(d.title || 'Architecture diagram')}"><defs><marker id="vzA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>${edges}${nodes}<circle class="vz-pk" r="8" cx="-20" cy="-20"/></svg>`;
+    if (!flows.length) return;
+    const svg = el.querySelector('svg'), pk = svg.querySelector('.vz-pk');
+    const { cap, sel } = controls(el, flows.map(f => (f.fail ? '✖ ' : '') + f.name), esc(flows[0].note || 'Press Play to watch the request.'));
+    const F = () => flows[sel ? +sel.value : 0];
+    let raf = 0;
+    const move = (a, b, done) => { cancelAnimationFrame(raf); const [x1, y1] = ctr(a), [x2, y2] = ctr(b);
+      if (RM()) { pk.setAttribute('cx', x2); pk.setAttribute('cy', y2); return done() }
+      const t0 = performance.now(), T = 900; const f = t => { const p = Math.min(1, (t - t0) / T), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        pk.setAttribute('cx', x1 + (x2 - x1) * e); pk.setAttribute('cy', y1 + (y2 - y1) * e); if (p < 1) raf = requestAnimationFrame(f); else done() }; raf = requestAnimationFrame(f) };
+    const show = i => { const f = F(), p = f.path, caps = f.captions || [];
+      svg.classList.toggle('fail', !!f.fail);
+      svg.querySelectorAll('.vz-n').forEach(g => { const k = p.indexOf(g.dataset.id); g.classList.toggle('on', k >= 0 && k <= i + 1 && i >= 0); g.classList.toggle('dead', !!f.fail && i === p.length - 2 && g.dataset.id === p[p.length - 1]) });
+      svg.querySelectorAll('.vz-e').forEach(g => { let on = false; for (let k = 0; k <= i; k++) { const s = p[k] + '>' + p[k + 1], r = p[k + 1] + '>' + p[k]; if (g.dataset.k === s || g.dataset.k === r) on = true } g.classList.toggle('on', on) });
+      if (i < 0) { cancelAnimationFrame(raf); pk.setAttribute('cx', -20); pk.setAttribute('cy', -20); cap.innerHTML = `<b>${esc(f.name)}</b> ${esc(f.note || '')}`; return }
+      const a = N[p[i]], b = N[p[i + 1]]; if (!a || !b) return;
+      const [x, y] = ctr(a); pk.setAttribute('cx', x); pk.setAttribute('cy', y);
+      cap.innerHTML = `<span class="vz-no">${i + 1}/${p.length - 1}</span> ${esc(caps[i] || (a.label + ' → ' + b.label).replace(/\n/g, ' '))}`;
+      move(a, b, () => {}) };
+    const pl = player(el, 0, show, () => F().path.length - 1);
+    if (sel) sel.onchange = () => { pl.stop(); pl.go(-1) };
+  }
+  function vSequence(el, d) {
+    const A = d.actors, n = A.length, colW = 150, W = n * colW, rowH = 46, H = 70 + d.steps.length * rowH + 20;
+    const X = a => A.indexOf(a) * colW + colW / 2;
+    const steps = d.steps.map((s, i) => { const x1 = X(s.from), x2 = X(s.to), y = 80 + i * rowH;
+      const self = x1 === x2, line = self ? `<path d="M${x1} ${y - 8}h36v16h-32" fill="none" marker-end="url(#vzS)"/>` : `<line x1="${x1}" y1="${y}" x2="${x2 + (x2 > x1 ? -4 : 4)}" y2="${y}" marker-end="url(#vzS)"${s.dashed ? ' stroke-dasharray="5 4"' : ''}/>`;
+      return `<g class="vz-s${s.fail ? ' bad' : ''}" data-i="${i}">${line}<text x="${self ? x1 + 42 : (x1 + x2) / 2}" y="${y - 7}"${self ? ' text-anchor="start"' : ''}>${esc(s.msg)}</text></g>` }).join('');
+    el.innerHTML = `${d.title ? `<div class="vz-t">${esc(d.title)}</div>` : ''}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(d.title || 'Sequence diagram')}"><defs><marker id="vzS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      ${A.map((a, i) => `<g class="vz-a"><line x1="${X(a)}" y1="44" x2="${X(a)}" y2="${H - 8}"/><rect x="${i * colW + 10}" y="8" width="${colW - 20}" height="34" rx="8"/><text x="${X(a)}" y="30">${esc(a)}</text></g>`).join('')}${steps}</svg>`;
+    const { cap } = controls(el, [], esc(d.note || 'Press Play or Step to walk through the messages.'));
+    const g = el.querySelectorAll('.vz-s');
+    player(el, d.steps.length, i => { g.forEach((x, k) => { x.classList.toggle('show', k <= i); x.classList.toggle('cur', k === i) });
+      const s = d.steps[i]; cap.innerHTML = i < 0 ? esc(d.note || 'Press Play or Step to walk through the messages.') : `<span class="vz-no">${i + 1}/${d.steps.length}</span> <b>${esc(s.from)} → ${esc(s.to)}:</b> ${esc(s.msg)}${s.note ? ' — ' + esc(s.note) : ''}` });
+  }
+  function vSteps(el, d) { // frame html is author-written trusted course content
+    el.innerHTML = `${d.title ? `<div class="vz-t">${esc(d.title)}</div>` : ''}<div class="vz-fr"></div><div class="vz-dots">${d.frames.map((_, i) => `<i data-i="${i}"></i>`).join('')}</div>`;
+    const fr = el.querySelector('.vz-fr'), dots = el.querySelectorAll('.vz-dots i');
+    controls(el, [], '');
+    el.querySelector('.vz-cap').remove();
+    const show = i => { const k = Math.max(0, i), f = d.frames[k]; fr.innerHTML = `<div class="vz-ft"><span class="vz-no">${k + 1}/${d.frames.length}</span> ${esc(f.title || '')}</div>${f.html || ''}`; dots.forEach((x, j) => x.classList.toggle('on', j === k)) };
+    const pl = player(el, d.frames.length, show); pl.go(0);
+    dots.forEach(x => x.onclick = () => { pl.stop(); pl.go(+x.dataset.i) });
+  }
+  function visuals() {
+    document.querySelectorAll('.cv-main script.viz').forEach(s => {
+      const el = document.createElement('figure'); el.className = 'vz';
+      try { const d = JSON.parse(s.textContent); el.classList.add('vz-' + d.type); ({ diagram: vDiagram, sequence: vSequence, steps: vSteps })[d.type](el, d); if (d.caption) el.insertAdjacentHTML('beforeend', `<figcaption>${esc(d.caption)}</figcaption>`) }
+      catch (e) { el.textContent = 'Diagram failed to load: ' + e.message }
+      s.replaceWith(el);
+    });
+  }
   function enhance() {
+    visuals();
     document.querySelectorAll('.cv-main pre').forEach(pre => {
       const code = pre.querySelector('code'); if (!code) return;
       if (window.hljs && !pre.classList.contains('diagram')) try { hljs.highlightElement(code) } catch (e) {}

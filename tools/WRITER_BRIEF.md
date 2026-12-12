@@ -45,7 +45,38 @@ When done, reply with: modules written, lesson count per module, anything left u
 - NEVER open or launch any browser. Do not touch the prepverse repo. Write only your assigned module files.
 
 ## VISUALS (Suraj 2026-12-12, mandatory for every lesson from now on)
+
+### Diagram blocks (course.js engine, no dependencies)
+Put a block anywhere inside a lesson `html` as a JSON script tag; course.js turns it into an animated figure with Play / Back / Step / Reset (reduced-motion users get instant steps):
+```python
+def viz(o): return '<script type="application/json" class="viz">' + json.dumps(o).replace('</', '<\\/') + '</script>'
+```
+1. Architecture / HLD diagram with animated request packets:
+```json
+{"type":"diagram","title":"Read path","caption":"optional note under the figure",
+ "nodes":[{"id":"u","label":"Client","kind":"client","x":0,"y":1},{"id":"lb","label":"Load\nbalancer","kind":"lb","x":1,"y":1},
+          {"id":"api","label":"API","kind":"service","x":2,"y":1},{"id":"c","label":"Redis","kind":"cache","x":3,"y":0},{"id":"db","label":"Postgres","kind":"db","x":3,"y":2}],
+ "edges":[{"from":"u","to":"lb","label":"HTTPS"},{"from":"lb","to":"api"},{"from":"api","to":"c"},{"from":"api","to":"db","dashed":true}],
+ "flows":[{"name":"Cache hit","path":["u","lb","api","c","api","lb","u"],"note":"shown before Play","captions":["one caption per hop (optional)"]},
+          {"name":"Redis down","fail":true,"path":["u","lb","api","c"],"note":"what happens when the cache fails"}]}
+```
+   - `kind`: client | user | lb | service | db | cache | queue | cdn | storage | external (each has its own icon and colour).
+   - `x`,`y` are grid cells (x 0..6 columns, y 0..4 rows; keep x <= 6 so it fits on phones). Labels: max ~12 chars per line, `\n` for a 2nd line.
+   - `flows`: a dropdown lets the learner pick one. `fail:true` paints the flow red and marks the last node as failed. Every HLD diagram: at least one normal flow + one failure flow.
+2. Sequence diagram (step-through messages):
+```json
+{"type":"sequence","title":"TCP handshake","note":"intro caption","actors":["Client","Server"],
+ "steps":[{"from":"Client","to":"Server","msg":"SYN seq=x","note":"why"},{"from":"Server","to":"Client","msg":"SYN-ACK","dashed":true},{"from":"A","to":"A","msg":"self call"},{"from":"Client","to":"Server","msg":"timeout","fail":true}]}
+```
+   Max ~5 actors; `msg` short (<= 28 chars), detail goes in `note`.
+3. Step-through visualiser (algorithms / data structures): each frame is html.
+```json
+{"type":"steps","title":"Two pointers on a sorted array","frames":[{"title":"Start: L=0, R=5","html":"<div class=\"vz-cells\"><span class=\"hi\">1</span><span>3</span><span class=\"dim\">4</span></div><p>why this move</p>"}]}
+```
+   Helper classes inside frames: `.vz-cells` row of boxes with `span.hi` (pointer/current), `span.ok` (done/answer), `span.dim` (discarded); any normal lesson HTML (tables, pre, svg) also works.
+
+### Where they are required
 The course must be best-in-class and visually teach. Every lesson that explains a system, flow, data structure or protocol MUST include at least one diagram, and every HLD/system design lesson several:
-- Use the course diagram blocks provided by course.js (`{type:"diagram", ...}` animated architecture/flow diagrams, `{type:"sequence", ...}` animated sequence diagrams, `{type:"steps", ...}` step-through visualisations) once they exist; until then use clean inline SVG (labelled boxes, arrows, colour-coded components, animated request flow with CSS stroke-dashoffset), never plain ASCII for architecture.
+- Use the course diagram blocks provided by course.js (`{type:"diagram", ...}` animated architecture/flow diagrams, `{type:"sequence", ...}` animated sequence diagrams, `{type:"steps", ...}` step-through visualisations) (documented above); never plain ASCII for architecture.
 - HLD designs: animated request path (client -> LB -> services -> cache/DB/queue), with a play/step control, and a "what happens when X fails" variant.
 - Each lesson: hook -> intuition with a picture -> details -> worked example -> common mistakes -> interview questions with model answers. Goal: after finishing, a learner can answer most interview questions on the topic.
